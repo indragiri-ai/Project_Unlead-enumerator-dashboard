@@ -108,7 +108,7 @@ const drafts={},KEY="enum-answer-";
 const draft=id=>{if(!(id in drafts)){try{drafts[id]=localStorage.getItem(KEY+id)||""}catch{drafts[id]=""}}return drafts[id]};
 const questions=()=>{const Q=ISSUES[who]||[],open=Q.filter(q=>!ANSWERED.includes(q[0]));
  $("questions").hidden=!Q.length;$("copy").hidden=!open.length;$("copy").textContent="Copy "+who+"’s answers";$("copied").textContent="";$("manual").hidden=true;
- $("q-h").textContent=open.length?who+", please explain ("+open.length+")":who+", all questions answered";
+ $("q-h").textContent="Issues in the form - "+who+(open.length?"":" (all answered)");
  $("g-q").replaceChildren(...Q.map(([id,t],i)=>{const d=document.createElement("div"),h=document.createElement("h3"),p=document.createElement("p");d.className="q";h.textContent=who+", question "+(i+1)+" of "+Q.length;p.textContent=t;d.append(h,p);
   if(ANSWERED.includes(id)){d.classList.add("done");p.append(" Answered, thank you.");return d}
   const l=document.createElement("label"),a=document.createElement("textarea");l.htmlFor=a.id="a-"+id;l.textContent=who+"’s explanation";a.value=draft(id);
