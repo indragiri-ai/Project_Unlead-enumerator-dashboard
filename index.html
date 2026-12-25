@@ -35,7 +35,7 @@ textarea:focus-visible{outline:3px solid var(--me);outline-offset:1px}
 .sp{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;border-top:1px solid var(--rule);padding:8px 0;font-variant-numeric:tabular-nums}
 .sp span+span{text-align:right}.sp.z{color:var(--soft)}
 .sp.m{grid-template-columns:minmax(0,1fr) 90px}.sp.me{font-weight:600;color:var(--me)}#g-rs{margin-top:8px}
-.by{margin:-8px 0 8px}.q ol{margin:0;padding-left:22px}.q li{margin:0 0 6px}.sp.h{border:0;font-size:14px;color:var(--soft)}
+.cn{margin:10px 0 2px;font-weight:600}.by{margin:-8px 0 8px}.q ol{margin:0;padding-left:22px}.q li{margin:0 0 6px}.sp.h{border:0;font-size:14px;color:var(--soft)}
 footer{border-top:1px solid var(--rule);margin-top:28px;padding:16px 0 36px}
 </style></head><body>
 <header><div class="in">
@@ -47,6 +47,7 @@ footer{border-top:1px solid var(--rule);margin-top:28px;padding:16px 0 36px}
 <main class="in">
 <section id="questions" hidden><h2 id="q-h"></h2><p class="s" id="q-note">Write your explanation in the boxes. This page cannot send it, so tap Copy and paste it into WhatsApp to your coordinator.</p><div id="g-q"></div>
 <button id="copy" type="button">Copy my answers</button><p id="copied" role="status"></p><textarea id="manual" readonly hidden aria-label="Your answers, ready to copy"></textarea></section>
+<section id="cities"><h2 id="c-h"></h2><div id="g-c"></div></section>
 <section id="samples"><h2>Samples bought</h2><div id="g-buy"></div></section>
 <section id="money"><h2>Money spent, Rs</h2><p class="s">Spent on buying samples, from the prices in the purchase form.</p><div id="g-rs"></div></section>
 <section id="spices"><h2>Which spices</h2><div id="g-sp"></div></section>
@@ -55,24 +56,24 @@ footer{border-top:1px solid var(--rule);margin-top:28px;padding:16px 0 36px}
 <footer class="s" id="ft"></footer>
 </main>
 <script>{
-/* DATA START: replace on each update. Rows: name, day, assessments, km, samples by spice, rupees spent */
-const UPDATED="25 December 2026, 9:20 PM Nepal time";
+/* DATA START: replace on each update. Rows: name, day, city, assessments, km, samples by spice, rupees spent */
+const UPDATED="25 December 2026, 10:55 PM Nepal time";
 const NAMES=["Kamal","Sandesh","Ranjan","Badri","Rabita","Muna"];
 const ROWS=[
-["Kamal","2026-12-22",1,2.85,{RC:1,TU:1},90],
-["Kamal","2026-12-25",2,18.71,{},0],
-["Sandesh","2026-12-22",1,2.14,{CO:1,TU:1,RC:1},80],
-["Sandesh","2026-12-24",1,0.58,{},0],
-["Sandesh","2026-12-25",1,2.45,{TU:5,RC:2,FE:1,TP:1},920],
-["Ranjan","2026-12-22",1,2.09,{TU:1,MA:1,CO:1},210],
-["Ranjan","2026-12-24",1,0.24,{},0],
-["Ranjan","2026-12-25",1,1.67,{RC:2,TU:3,MA:1,CO:1,GI:1,CU:1},935],
-["Badri","2026-12-22",1,2.32,{TU:2,FE:1,MA:1},290],
-["Badri","2026-12-25",2,12.84,{TU:2,RC:1},165],
-["Rabita","2026-12-22",1,2.32,{FE:1,MA:1,TU:1},320],
-["Rabita","2026-12-25",2,6.91,{},0],
-["Muna","2026-12-22",1,0.66,{TU:1,RC:1,FE:1},175],
-["Muna","2026-12-25",2,3.51,{RC:2,TU:1},165]
+["Kamal","2026-12-22","KT",1,2.85,{RC:1,TU:1},90],
+["Kamal","2026-12-25","BM",2,18.71,{},0],
+["Sandesh","2026-12-22","KT",1,2.14,{CO:1,TU:1,RC:1},80],
+["Sandesh","2026-12-24","PK",1,0.58,{},0],
+["Sandesh","2026-12-25","PK",1,2.45,{TU:5,RC:2,FE:1,TP:1},920],
+["Ranjan","2026-12-22","KT",1,2.09,{TU:1,MA:1,CO:1},210],
+["Ranjan","2026-12-24","PK",1,0.24,{},0],
+["Ranjan","2026-12-25","PK",1,1.67,{RC:2,TU:3,MA:1,CO:1,GI:1,CU:1},935],
+["Badri","2026-12-22","KT",1,2.32,{TU:2,FE:1,MA:1},290],
+["Badri","2026-12-25","BM",2,12.84,{TU:2,RC:1},165],
+["Rabita","2026-12-22","KT",1,2.32,{FE:1,MA:1,TU:1},320],
+["Rabita","2026-12-25","DH",2,6.91,{},0],
+["Muna","2026-12-22","KT",1,0.66,{TU:1,RC:1,FE:1},175],
+["Muna","2026-12-25","DH",2,3.51,{RC:2,TU:1},165]
 ];
 /* Questions for each person: [fixed id, text]. Add an id to ANSWERED once the reply is accepted. */
 const ISSUES={
@@ -95,6 +96,7 @@ Muna:[["muna-sameday","You bought 3 samples at the Dhangadhi haat bazaar on 25 D
 const ANSWERED=[];
 /* DATA END */
 const SP={TU:"Turmeric",RC:"Red chili",MA:"Garam masala",CO:"Coriander",FE:"Fenugreek",CU:"Cumin",GI:"Dried ginger",TP:"Timur"};
+const CITY={KT:"Kathmandu",PK:"Pokhara",BM:"Birtamode",DH:"Dhangadhi"};
 const $=i=>document.getElementById(i),sum=a=>a.reduce((x,y)=>x+y,0);
 const DAYS=[...new Set(ROWS.map(r=>r[1]))].sort();
 const dayName=d=>new Date(d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
@@ -124,8 +126,8 @@ const copy=async()=>{const A=(ISSUES[who]||[]).filter(q=>!ANSWERED.includes(q[0]
  try{await navigator.clipboard.writeText(t);$("copied").textContent="Copied. Now paste it into WhatsApp and send it."}
  catch{const m=$("manual");m.hidden=false;m.value=t;m.focus();m.select();$("copied").textContent="Press and hold the text below, copy it, and send it on WhatsApp."}};
 const calc=()=>NAMES.map(n=>{const r=ROWS.filter(x=>x[0]===n&&(days==="all"||x[1]===days)),sp={};
- for(const x of r)for(const k in x[4])sp[k]=(sp[k]||0)+x[4][k];
- return{n,ma:sum(r.map(x=>x[2])),km:sum(r.map(x=>x[3])),rs:sum(r.map(x=>x[5])),sp,buy:sum(Object.values(sp))}});
+ for(const x of r)for(const k in x[5])sp[k]=(sp[k]||0)+x[5][k];
+ return{n,r,ma:sum(r.map(x=>x[3])),km:sum(r.map(x=>x[4])),rs:sum(r.map(x=>x[6])),sp,buy:sum(Object.values(sp))}});
 const rank=(T,k,me)=>{const p=1+T.filter(t=>t[k]>me[k]).length,tie=T.filter(t=>t[k]===me[k]).length;
  if(tie===T.length)return"Same as everyone";
  return(tie>1?"Joint ":"")+p+(["st","nd","rd"][p-1]||"th")+" of "+T.length};
@@ -141,6 +143,9 @@ const draw=()=>{const T=calc(),me=T.find(t=>t.n===who);
  $("me").innerHTML=[["buy","samples bought"],["rs","rupees spent"],["ma","market assessments"],["km","km between GPS points"]].map(([k,l])=>`<div><b class="n">${f(k,S[k])}</b>${l}${me&&k!=="km"&&k!=="rs"?`<strong>${rank(T,k,me)}</strong>`:""}</div>`).join("");
  for(const k of["buy","ma","km"])$("g-"+k).innerHTML=bars(T,k);
  $("g-rs").innerHTML=T.map(t=>`<div class="sp m${t.n===who?" me":""}"><span>${t.n}</span><span>${f("rs",t.rs)}</span></div>`).join("");
+ const cities=t=>[...new Set(t.r.map(x=>x[2]))].map(c=>{const r=t.r.filter(x=>x[2]===c);return[CITY[c]||c,sum(r.map(x=>x[3])),sum(r.map(x=>sum(Object.values(x[5]))))]});
+ $("c-h").textContent=me?"Cities covered by "+me.n:"Cities covered";
+ $("g-c").innerHTML=`<div class="sp h"><span></span><span>Markets</span><span>Samples</span></div>`+(me?[me]:T).map(t=>(me?"":`<p class="cn">${t.n}</p>`)+(cities(t).map(([c,m,s])=>`<div class="sp"><span>${c}</span><span>${m}</span><span>${s}</span></div>`).join("")||`<p class="s">No forms for this day</p>`)).join("");
  const all=k=>sum(T.map(t=>t.sp[k]||0));
  $("g-sp").innerHTML=`<div class="sp h"><span></span><span>${me?me.n:""}</span><span>Team</span></div>`+Object.keys(SP).map(k=>{const v=me?me.sp[k]||0:all(k);
   return`<div class="sp${v?"":" z"}"><span>${SP[k]}</span><span>${me?v:""}</span><span>${all(k)}</span></div>${me||!v?"":`<p class="s by">${T.filter(t=>t.sp[k]).sort((a,b)=>b.sp[k]-a.sp[k]).map(t=>t.n+" "+t.sp[k]).join(", ")}</p>`}`}).join("");
