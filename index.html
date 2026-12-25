@@ -35,7 +35,7 @@ textarea:focus-visible{outline:3px solid var(--me);outline-offset:1px}
 .sp{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;border-top:1px solid var(--rule);padding:8px 0;font-variant-numeric:tabular-nums}
 .sp span+span{text-align:right}.sp.z{color:var(--soft)}
 .sp.m{grid-template-columns:minmax(0,1fr) 90px}.sp.me{font-weight:600;color:var(--me)}#g-rs{margin-top:8px}
-.sp.h{border:0;font-size:14px;color:var(--soft)}
+.by{margin:-8px 0 8px}.q ol{margin:0;padding-left:22px}.q li{margin:0 0 6px}.sp.h{border:0;font-size:14px;color:var(--soft)}
 footer{border-top:1px solid var(--rule);margin-top:28px;padding:16px 0 36px}
 </style></head><body>
 <header><div class="in">
@@ -45,7 +45,7 @@ footer{border-top:1px solid var(--rule);margin-top:28px;padding:16px 0 36px}
 <div id="me"></div>
 </div></header>
 <main class="in">
-<section id="questions" hidden><h2 id="q-h"></h2><p class="s">Write your explanation in the boxes. This page cannot send it, so tap Copy and paste it into WhatsApp to your coordinator.</p><div id="g-q"></div>
+<section id="questions" hidden><h2 id="q-h"></h2><p class="s" id="q-note">Write your explanation in the boxes. This page cannot send it, so tap Copy and paste it into WhatsApp to your coordinator.</p><div id="g-q"></div>
 <button id="copy" type="button">Copy my answers</button><p id="copied" role="status"></p><textarea id="manual" readonly hidden aria-label="Your answers, ready to copy"></textarea></section>
 <section id="samples"><h2>Samples bought</h2><div id="g-buy"></div></section>
 <section id="money"><h2>Money spent, Rs</h2><p class="s">Spent on buying samples, from the prices in the purchase form.</p><div id="g-rs"></div></section>
@@ -57,7 +57,6 @@ footer{border-top:1px solid var(--rule);margin-top:28px;padding:16px 0 36px}
 <script>{
 /* DATA START: replace on each update. Rows: name, day, assessments, km, samples by spice, rupees spent */
 const UPDATED="25 December 2026, 9:20 PM Nepal time";
-const LATEST="2026-12-25";
 const NAMES=["Kamal","Sandesh","Ranjan","Badri","Rabita","Muna"];
 const ROWS=[
 ["Kamal","2026-12-22",1,2.85,{RC:1,TU:1},90],
@@ -99,14 +98,21 @@ const ANSWERED=[];
 /* DATA END */
 const SP={TU:"Turmeric",RC:"Red chili",MA:"Garam masala",CO:"Coriander",FE:"Fenugreek",CU:"Cumin",GI:"Dried ginger",TP:"Timur"};
 const $=i=>document.getElementById(i),sum=a=>a.reduce((x,y)=>x+y,0);
-const day=new Date(LATEST+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const DAYS=[...new Set(ROWS.map(r=>r[1]))].sort();
+const dayName=d=>new Date(d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
 let days="all",who="";
 try{who=localStorage.getItem("enum-name")||""}catch{}
-const fromHash=()=>{const h=location.hash.slice(1).toLowerCase(),n=NAMES.find(x=>x.toLowerCase()===h);if(n)who=n};
+const fromHash=()=>{const h=location.hash.slice(1).toLowerCase(),n=NAMES.find(x=>x.toLowerCase()===h);if(n)who=n;else if(h==="all")who=""};
 fromHash();
 const drafts={},KEY="enum-answer-";
 const draft=id=>{if(!(id in drafts)){try{drafts[id]=localStorage.getItem(KEY+id)||""}catch{drafts[id]=""}}return drafts[id]};
-const questions=()=>{const Q=ISSUES[who]||[],open=Q.filter(q=>!ANSWERED.includes(q[0]));
+const NOTE=$("q-note").textContent;
+const allQuestions=()=>{$("questions").hidden=!NAMES.some(n=>ISSUES[n]?.length);$("copy").hidden=true;$("copied").textContent="";$("manual").hidden=true;
+ $("q-h").textContent="Issues in the form - All";$("q-note").textContent="Tap a name at the top to write an explanation. Issues are from all days.";
+ $("g-q").replaceChildren(...NAMES.filter(n=>ISSUES[n]?.length).map(n=>{const d=document.createElement("div"),h=document.createElement("h3"),l=document.createElement("ol");d.className="q";h.textContent=n;
+  for(const[id,t]of ISSUES[n]){const i=document.createElement("li");i.textContent=t+(ANSWERED.includes(id)?" (Answered)":"");l.append(i)}
+  d.append(h,l);return d}))};
+const questions=()=>{if(!who)return allQuestions();$("q-note").textContent=NOTE;const Q=ISSUES[who]||[],open=Q.filter(q=>!ANSWERED.includes(q[0]));
  $("questions").hidden=!Q.length;$("copy").hidden=!open.length;$("copy").textContent="Copy "+who+"’s answers";$("copied").textContent="";$("manual").hidden=true;
  $("q-h").textContent="Issues in the form - "+who+(open.length?"":" (all answered)");
  $("g-q").replaceChildren(...Q.map(([id,t],i)=>{const d=document.createElement("div"),h=document.createElement("h3"),p=document.createElement("p");d.className="q";h.textContent=who+", question "+(i+1)+" of "+Q.length;p.textContent=t;d.append(h,p);
@@ -119,7 +125,7 @@ const copy=async()=>{const A=(ISSUES[who]||[]).filter(q=>!ANSWERED.includes(q[0]
  const t=who+", answers for the dashboard\n\n"+A.map(([id,q])=>"Question: "+q+"\nAnswer: "+draft(id).trim()).join("\n\n");
  try{await navigator.clipboard.writeText(t);$("copied").textContent="Copied. Now paste it into WhatsApp and send it."}
  catch{const m=$("manual");m.hidden=false;m.value=t;m.focus();m.select();$("copied").textContent="Press and hold the text below, copy it, and send it on WhatsApp."}};
-const calc=()=>NAMES.map(n=>{const r=ROWS.filter(x=>x[0]===n&&(days==="all"||x[1]===LATEST)),sp={};
+const calc=()=>NAMES.map(n=>{const r=ROWS.filter(x=>x[0]===n&&(days==="all"||x[1]===days)),sp={};
  for(const x of r)for(const k in x[4])sp[k]=(sp[k]||0)+x[4][k];
  return{n,ma:sum(r.map(x=>x[2])),km:sum(r.map(x=>x[3])),rs:sum(r.map(x=>x[5])),sp,buy:sum(Object.values(sp))}});
 const rank=(T,k,me)=>{const p=1+T.filter(t=>t[k]>me[k]).length,tie=T.filter(t=>t[k]===me[k]).length;
@@ -130,20 +136,20 @@ const bars=(T,k)=>{const m=Math.max(...T.map(t=>t[k]),.01);
  return[...T].sort((a,b)=>b[k]-a[k]).map(t=>`<div class="b${t.n===who?" me":""}"><span>${t.n}</span><span><i style="width:${100*t[k]/m}%"></i></span><span>${f(k,t[k])}</span></div>`).join("")};
 const draw=()=>{const T=calc(),me=T.find(t=>t.n===who);
  $("ttl").textContent=me?me.n+"’s progress":"Team progress";
- $("sub").textContent=me?"Compared with the other enumerators":"Tap your name to see your own numbers";
- $("who").innerHTML=NAMES.map(n=>`<button id="n-${n}" data-n="${n}" aria-pressed="${n===who}">${n}</button>`).join("");
- $("when").innerHTML=[["all","All days"],["last","Only "+day]].map(([k,l])=>`<button id="d-${k}" data-d="${k}" aria-pressed="${k===days}">${l}</button>`).join("");
+ $("sub").textContent=me?"Compared with the other enumerators":"Showing all enumerators. Tap a name to see one person.";
+ $("who").innerHTML=["",...NAMES].map(n=>`<button id="n-${n||"all"}" data-n="${n}" aria-pressed="${n===who}">${n||"All"}</button>`).join("");
+ $("when").innerHTML=[["all","All days"],...DAYS.map(d=>[d,dayName(d)])].map(([k,l])=>`<button id="d-${k}" data-d="${k}" aria-pressed="${k===days}">${l}</button>`).join("");
  const S=me||{buy:sum(T.map(t=>t.buy)),ma:sum(T.map(t=>t.ma)),km:sum(T.map(t=>t.km)),rs:sum(T.map(t=>t.rs))};
  $("me").innerHTML=[["buy","samples bought"],["rs","rupees spent"],["ma","market assessments"],["km","km between GPS points"]].map(([k,l])=>`<div><b class="n">${f(k,S[k])}</b>${l}${me&&k!=="km"&&k!=="rs"?`<strong>${rank(T,k,me)}</strong>`:""}</div>`).join("");
  for(const k of["buy","ma","km"])$("g-"+k).innerHTML=bars(T,k);
  $("g-rs").innerHTML=T.map(t=>`<div class="sp m${t.n===who?" me":""}"><span>${t.n}</span><span>${f("rs",t.rs)}</span></div>`).join("");
  const all=k=>sum(T.map(t=>t.sp[k]||0));
- $("g-sp").innerHTML=`<div class="sp h"><span></span><span>${me?"You":""}</span><span>Team</span></div>`+Object.keys(SP).map(k=>{const v=me?me.sp[k]||0:all(k);
-  return`<div class="sp${v?"":" z"}"><span>${SP[k]}</span><span>${me?v:""}</span><span>${all(k)}</span></div>`}).join("");
+ $("g-sp").innerHTML=`<div class="sp h"><span></span><span>${me?me.n:""}</span><span>Team</span></div>`+Object.keys(SP).map(k=>{const v=me?me.sp[k]||0:all(k);
+  return`<div class="sp${v?"":" z"}"><span>${SP[k]}</span><span>${me?v:""}</span><span>${all(k)}</span></div>${me||!v?"":`<p class="s by">${T.filter(t=>t.sp[k]).sort((a,b)=>b.sp[k]-a.sp[k]).map(t=>t.n+" "+t.sp[k]).join(", ")}</p>`}`}).join("");
 };
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
  if(b.id==="copy"){copy();return}
- if(b.dataset.n){who=who===b.dataset.n?"":b.dataset.n;try{localStorage.setItem("enum-name",who)}catch{}questions()}
+ if("n"in b.dataset){who=b.dataset.n;try{localStorage.setItem("enum-name",who)}catch{}questions()}
  if(b.dataset.d)days=b.dataset.d;const id=b.id;draw();$(id)?.focus()});
 addEventListener("hashchange",()=>{fromHash();draw();questions()});
 $("ft").textContent="Updated "+UPDATED+". Counts come from the forms sent to SurveyCTO since 22 December. Forms still on your phone are not counted.";
