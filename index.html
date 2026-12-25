@@ -27,7 +27,7 @@ section{padding:26px 0 4px}
 .b i{display:block;height:18px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px}
 .b span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .b.me{font-weight:600}.b.me i{background:var(--me)}
-.q{border-top:1px solid var(--rule);padding:14px 0}.q p{margin:0 0 8px}.q.done p{color:var(--soft)}
+.q{border-top:1px solid var(--rule);padding:14px 0}.q p{margin:0 0 8px}.q h3{margin:0 0 2px;font:600 16px/1.4 Mukta,sans-serif;color:var(--me)}.q.done p{color:var(--soft)}
 label{display:block;font-size:14px;color:var(--soft)}
 textarea{display:block;width:100%;min-height:84px;margin-top:4px;padding:10px;font:16px/1.4 Mukta,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:8px;resize:vertical}
 textarea:focus-visible{outline:3px solid var(--me);outline-offset:1px}
@@ -107,11 +107,11 @@ fromHash();
 const drafts={},KEY="enum-answer-";
 const draft=id=>{if(!(id in drafts)){try{drafts[id]=localStorage.getItem(KEY+id)||""}catch{drafts[id]=""}}return drafts[id]};
 const questions=()=>{const Q=ISSUES[who]||[],open=Q.filter(q=>!ANSWERED.includes(q[0]));
- $("questions").hidden=!Q.length;$("copy").hidden=!open.length;$("copied").textContent="";$("manual").hidden=true;
- $("q-h").textContent=open.length?"Please explain ("+open.length+")":"All questions answered";
- $("g-q").replaceChildren(...Q.map(([id,t])=>{const d=document.createElement("div"),p=document.createElement("p");d.className="q";p.textContent=t;d.append(p);
+ $("questions").hidden=!Q.length;$("copy").hidden=!open.length;$("copy").textContent="Copy "+who+"’s answers";$("copied").textContent="";$("manual").hidden=true;
+ $("q-h").textContent=open.length?who+", please explain ("+open.length+")":who+", all questions answered";
+ $("g-q").replaceChildren(...Q.map(([id,t],i)=>{const d=document.createElement("div"),h=document.createElement("h3"),p=document.createElement("p");d.className="q";h.textContent=who+", question "+(i+1)+" of "+Q.length;p.textContent=t;d.append(h,p);
   if(ANSWERED.includes(id)){d.classList.add("done");p.append(" Answered, thank you.");return d}
-  const l=document.createElement("label"),a=document.createElement("textarea");l.htmlFor=a.id="a-"+id;l.textContent="Your explanation";a.value=draft(id);
+  const l=document.createElement("label"),a=document.createElement("textarea");l.htmlFor=a.id="a-"+id;l.textContent=who+"’s explanation";a.value=draft(id);
   a.addEventListener("input",()=>{drafts[id]=a.value;$("copied").textContent="";$("manual").hidden=true;try{localStorage.setItem(KEY+id,a.value)}catch{}});
   d.append(l,a);return d}))};
 const copy=async()=>{const A=(ISSUES[who]||[]).filter(q=>!ANSWERED.includes(q[0])&&draft(q[0]).trim());
