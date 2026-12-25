@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Enumerator progress</title>
+<meta name="claude:search" content="Field team progress board for a spice market survey, made for phones. Tap a name to see that person's market assessments, spice samples bought, money spent and distance between GPS points, next to everyone else, and the questions they are asked to explain, with boxes to write and copy answers. Bars, ranks and a list of spices on a turmeric yellow header. Also known as a team leaderboard or scoreboard.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Mukta:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--top:light-dark(#f6b21b,#4a2f05);--bg:light-dark(#fff,#1a1411);--ink:light-dark(#2a160b,#f8ece0);--soft:light-dark(#6d574a,#c0aa9b);--rule:light-dark(#eadfd7,#3b2f28);--bar:light-dark(#cdbfb5,#66564b);--me:light-dark(#b3261e,#ff7a66);--pill:light-dark(#fff,#1a1411)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--top);padding:22px 0 24px}
+.in{max-width:720px;margin:auto;padding-inline:18px}
+h1,h2,b.n{font-family:"Baloo 2",Mukta,sans-serif;line-height:1.1;margin:0}
+h1{font-size:34px}h2{font-size:23px}
+p{margin:4px 0 0}.s{color:var(--soft);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:600 16px Mukta,sans-serif;min-height:44px;padding:0 15px;border-radius:22px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--top)}
+button:focus-visible{outline:3px solid var(--me);outline-offset:2px}
+#me{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;margin-top:20px}
+#me div{border-top:2px solid var(--ink);padding-top:8px;font-size:14px;line-height:1.25}
+#me b.n{display:block;font-size:44px;line-height:1}
+#me strong{display:block;margin-top:3px}
+section{padding:26px 0 4px}
+.b{display:grid;grid-template-columns:78px minmax(0,1fr) 52px;gap:10px;align-items:center;min-height:36px}
+.b i{display:block;height:18px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px}
+.b span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.b.me{font-weight:600}.b.me i{background:var(--me)}
+.q{border-top:1px solid var(--rule);padding:14px 0}.q p{margin:0 0 8px}.q.done p{color:var(--soft)}
+label{display:block;font-size:14px;color:var(--soft)}
+textarea{display:block;width:100%;min-height:84px;margin-top:4px;padding:10px;font:16px/1.4 Mukta,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:8px;resize:vertical}
+textarea:focus-visible{outline:3px solid var(--me);outline-offset:1px}
+#copy{background:var(--ink);color:var(--bg)}[hidden]{display:none!important}
+.sp{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;border-top:1px solid var(--rule);padding:8px 0;font-variant-numeric:tabular-nums}
+.sp span+span{text-align:right}.sp.z{color:var(--soft)}
+.sp.m{grid-template-columns:minmax(0,1fr) 90px}.sp.me{font-weight:600;color:var(--me)}#g-rs{margin-top:8px}
+.sp.h{border:0;font-size:14px;color:var(--soft)}
+footer{border-top:1px solid var(--rule);margin-top:28px;padding:16px 0 36px}
+</style></head><body>
+<header><div class="in">
+<h1 id="ttl">Team progress</h1><p id="sub"></p>
+<div class="row" id="who" role="group" aria-label="Choose your name"></div>
+<div class="row" id="when" role="group" aria-label="Choose days"></div>
+<div id="me"></div>
+</div></header>
+<main class="in">
+<section id="questions" hidden><h2 id="q-h"></h2><p class="s">Write your explanation in the boxes. This page cannot send it, so tap Copy and paste it into WhatsApp to your coordinator.</p><div id="g-q"></div>
+<button id="copy" type="button">Copy my answers</button><p id="copied" role="status"></p><textarea id="manual" readonly hidden aria-label="Your answers, ready to copy"></textarea></section>
+<section id="samples"><h2>Samples bought</h2><div id="g-buy"></div></section>
+<section id="money"><h2>Money spent, Rs</h2><p class="s">Spent on buying samples, from the prices in the purchase form.</p><div id="g-rs"></div></section>
+<section id="spices"><h2>Which spices</h2><div id="g-sp"></div></section>
+<section id="assessments"><h2>Market assessments</h2><div id="g-ma"></div></section>
+<section id="distance"><h2>Distance, km</h2><p class="s">Straight lines between the places where you recorded GPS in the form. Real walking and travel is longer. It depends on your markets, so it is not ranked.</p><div id="g-km"></div></section>
+<footer class="s" id="ft"></footer>
+</main>
+<script>{
+/* DATA START: replace on each update. Rows: name, day, assessments, km, samples by spice, rupees spent */
+const UPDATED="25 December 2026, 9:20 PM Nepal time";
+const LATEST="2026-12-25";
+const NAMES=["Kamal","Sandesh","Ranjan","Badri","Rabita","Muna"];
+const ROWS=[
+["Kamal","2026-12-22",1,2.85,{RC:1,TU:1},90],
+["Kamal","2026-12-25",2,18.71,{},0],
+["Sandesh","2026-12-21",0,0,{TU:1},100],
+["Sandesh","2026-12-22",1,2.14,{CO:1,TU:1,RC:1},80],
+["Sandesh","2026-12-24",1,0.58,{},0],
+["Sandesh","2026-12-25",1,2.45,{TU:5,RC:2,FE:1,TP:1},920],
+["Ranjan","2026-12-22",1,2.09,{TU:1,MA:1,CO:1},210],
+["Ranjan","2026-12-24",1,0.24,{},0],
+["Ranjan","2026-12-25",1,1.67,{RC:2,TU:3,MA:1,CO:1,GI:1,CU:1},935],
+["Badri","2026-12-22",1,2.32,{TU:2,FE:1,MA:1},290],
+["Badri","2026-12-25",2,12.84,{TU:2,RC:1},165],
+["Rabita","2026-12-22",1,2.32,{FE:1,MA:1,TU:1},320],
+["Rabita","2026-12-25",2,6.91,{},0],
+["Muna","2026-12-22",1,0.66,{TU:1,RC:1,FE:1},175],
+["Muna","2026-12-25",2,3.51,{RC:2,TU:1},165]
+];
+/* Questions for each person: [fixed id, text]. Add an id to ANSWERED once the reply is accepted. */
+const ISSUES={
+Kamal:[["kamal-incident","In all 5 of your forms you answered Yes to “Did anything happen that your Cluster Coordinator should know about?”, but the detail says None. Did something happen, or was it a wrong tap?"],
+["kamal-bright","You marked very bright yellow turmeric in 25 of 26 shops, much more than some others. How did you decide that it was very bright?"]],
+Sandesh:[["sandesh-016","Sample KTM-TUR-016 is dated Monday 21 December and the shop name is “Xyz”. Was this a test or a real purchase?"],
+["sandesh-price","PKR-TUR-006, turmeric root: you wrote Rs 80 for 50 g, the highest turmeric price per gram in the team. Are the price and weight correct?"],
+["sandesh-sameday","You bought 2 samples at Siddhartha Chowk on 25 December, the same day as your assessment there. Why did you not wait for the next day?"]],
+Ranjan:[["ranjan-vendor","On 25 December, vendors 4 and 5 are both “Sabi kirana pasal” at the same GPS point. Is this one shop or two?"],
+["ranjan-maker","In 4 forms you typed a date where the maker’s name should be (PKR-COR-001, PKR-TUR-010, PKR-RCH-005, PKR-TUR-011). What are the makers’ names?"],
+["ranjan-weight","PKR-TUR-009 is loose turmeric and you bought 250 g. The limit is 50 to 100 g. Why did you buy more?"]],
+Badri:[["badri-vendor","At Dhulabari on 25 December you started 3 vendor forms within 5 minutes, about 14 m apart, with no shop names. Were these 3 different sellers?"],
+["badri-sameday","You bought those 3 samples on the same day as your assessment and marked them as rare. What was rare about each one?"],
+["badri-price","KTM-MSL-013, garam masala: you wrote Rs 125 for 50 g, much higher than other masala samples. Are the price and weight correct?"]],
+Rabita:[["rabita-stops","In your Bhatbhateni Dhangadhi assessment, one stop is about 560 m and another about 2.2 km from the first stop. Were those shops part of this market?"],
+["rabita-weight","You bought 200 g each of two loose samples (KTM-TUR-009 and KTM-FEN-010). The limit is 50 to 100 g. Why did you buy more?"],
+["rabita-bright","You marked very bright yellow turmeric in only 1 of 21 shops, much less than the others. How did you decide?"]],
+Muna:[["muna-sameday","You bought 3 samples at the Dhangadhi haat bazaar on 25 December, the same day as your assessment, and marked them as rare. What was rare about each one?"],
+["muna-weight","You bought 200 g each of two loose samples (DHN-RCH-002 and KTM-FEN-009). The limit is 50 to 100 g. Why did you buy more?"]]
+};
+const ANSWERED=[];
+/* DATA END */
+const SP={TU:"Turmeric",RC:"Red chili",MA:"Garam masala",CO:"Coriander",FE:"Fenugreek",CU:"Cumin",GI:"Dried ginger",TP:"Timur"};
+const $=i=>document.getElementById(i),sum=a=>a.reduce((x,y)=>x+y,0);
+const day=new Date(LATEST+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+let days="all",who="";
+try{who=localStorage.getItem("enum-name")||""}catch{}
+const fromHash=()=>{const h=location.hash.slice(1).toLowerCase(),n=NAMES.find(x=>x.toLowerCase()===h);if(n)who=n};
+fromHash();
+const drafts={},KEY="enum-answer-";
+const draft=id=>{if(!(id in drafts)){try{drafts[id]=localStorage.getItem(KEY+id)||""}catch{drafts[id]=""}}return drafts[id]};
+const questions=()=>{const Q=ISSUES[who]||[],open=Q.filter(q=>!ANSWERED.includes(q[0]));
+ $("questions").hidden=!Q.length;$("copy").hidden=!open.length;$("copied").textContent="";$("manual").hidden=true;
+ $("q-h").textContent=open.length?"Please explain ("+open.length+")":"All questions answered";
+ $("g-q").replaceChildren(...Q.map(([id,t])=>{const d=document.createElement("div"),p=document.createElement("p");d.className="q";p.textContent=t;d.append(p);
+  if(ANSWERED.includes(id)){d.classList.add("done");p.append(" Answered, thank you.");return d}
+  const l=document.createElement("label"),a=document.createElement("textarea");l.htmlFor=a.id="a-"+id;l.textContent="Your explanation";a.value=draft(id);
+  a.addEventListener("input",()=>{drafts[id]=a.value;$("copied").textContent="";$("manual").hidden=true;try{localStorage.setItem(KEY+id,a.value)}catch{}});
+  d.append(l,a);return d}))};
+const copy=async()=>{const A=(ISSUES[who]||[]).filter(q=>!ANSWERED.includes(q[0])&&draft(q[0]).trim());
+ if(!A.length){$("copied").textContent="Write at least one explanation first.";return}
+ const t=who+", answers for the dashboard\n\n"+A.map(([id,q])=>"Question: "+q+"\nAnswer: "+draft(id).trim()).join("\n\n");
+ try{await navigator.clipboard.writeText(t);$("copied").textContent="Copied. Now paste it into WhatsApp and send it."}
+ catch{const m=$("manual");m.hidden=false;m.value=t;m.focus();m.select();$("copied").textContent="Press and hold the text below, copy it, and send it on WhatsApp."}};
+const calc=()=>NAMES.map(n=>{const r=ROWS.filter(x=>x[0]===n&&(days==="all"||x[1]===LATEST)),sp={};
+ for(const x of r)for(const k in x[4])sp[k]=(sp[k]||0)+x[4][k];
+ return{n,ma:sum(r.map(x=>x[2])),km:sum(r.map(x=>x[3])),rs:sum(r.map(x=>x[5])),sp,buy:sum(Object.values(sp))}});
+const rank=(T,k,me)=>{const p=1+T.filter(t=>t[k]>me[k]).length,tie=T.filter(t=>t[k]===me[k]).length;
+ if(tie===T.length)return"Same as everyone";
+ return(tie>1?"Joint ":"")+p+(["st","nd","rd"][p-1]||"th")+" of "+T.length};
+const f=(k,v)=>k==="km"?v.toFixed(1):k==="rs"?v.toLocaleString("en-US"):v;
+const bars=(T,k)=>{const m=Math.max(...T.map(t=>t[k]),.01);
+ return[...T].sort((a,b)=>b[k]-a[k]).map(t=>`<div class="b${t.n===who?" me":""}"><span>${t.n}</span><span><i style="width:${100*t[k]/m}%"></i></span><span>${f(k,t[k])}</span></div>`).join("")};
+const draw=()=>{const T=calc(),me=T.find(t=>t.n===who);
+ $("ttl").textContent=me?me.n+"’s progress":"Team progress";
+ $("sub").textContent=me?"Compared with the other enumerators":"Tap your name to see your own numbers";
+ $("who").innerHTML=NAMES.map(n=>`<button id="n-${n}" data-n="${n}" aria-pressed="${n===who}">${n}</button>`).join("");
+ $("when").innerHTML=[["all","All days"],["last","Only "+day]].map(([k,l])=>`<button id="d-${k}" data-d="${k}" aria-pressed="${k===days}">${l}</button>`).join("");
+ const S=me||{buy:sum(T.map(t=>t.buy)),ma:sum(T.map(t=>t.ma)),km:sum(T.map(t=>t.km)),rs:sum(T.map(t=>t.rs))};
+ $("me").innerHTML=[["buy","samples bought"],["rs","rupees spent"],["ma","market assessments"],["km","km between GPS points"]].map(([k,l])=>`<div><b class="n">${f(k,S[k])}</b>${l}${me&&k!=="km"&&k!=="rs"?`<strong>${rank(T,k,me)}</strong>`:""}</div>`).join("");
+ for(const k of["buy","ma","km"])$("g-"+k).innerHTML=bars(T,k);
+ $("g-rs").innerHTML=T.map(t=>`<div class="sp m${t.n===who?" me":""}"><span>${t.n}</span><span>${f("rs",t.rs)}</span></div>`).join("");
+ const all=k=>sum(T.map(t=>t.sp[k]||0));
+ $("g-sp").innerHTML=`<div class="sp h"><span></span><span>${me?"You":""}</span><span>Team</span></div>`+Object.keys(SP).map(k=>{const v=me?me.sp[k]||0:all(k);
+  return`<div class="sp${v?"":" z"}"><span>${SP[k]}</span><span>${me?v:""}</span><span>${all(k)}</span></div>`}).join("");
+};
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.id==="copy"){copy();return}
+ if(b.dataset.n){who=who===b.dataset.n?"":b.dataset.n;try{localStorage.setItem("enum-name",who)}catch{}questions()}
+ if(b.dataset.d)days=b.dataset.d;const id=b.id;draw();$(id)?.focus()});
+addEventListener("hashchange",()=>{fromHash();draw();questions()});
+$("ft").textContent="Updated "+UPDATED+". Counts come from the forms sent to SurveyCTO since 22 December. Forms still on your phone are not counted.";
+draw();questions();
+}</script></body></html>
