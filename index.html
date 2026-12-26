@@ -57,41 +57,60 @@ footer{border-top:1px solid var(--rule);margin-top:28px;padding:16px 0 36px}
 </main>
 <script>{
 /* DATA START: replace on each update. Rows: name, day, city, assessments, km, samples by spice, rupees spent */
-const UPDATED="25 December 2026, 10:55 PM Nepal time";
+const UPDATED="26 December 2026, 8:00 PM Nepal time";
 const NAMES=["Kamal","Sandesh","Ranjan","Badri","Rabita","Muna"];
 const ROWS=[
 ["Kamal","2026-12-22","KT",1,2.85,{RC:1,TU:1},90],
 ["Kamal","2026-12-25","BM",2,18.71,{},0],
+["Kamal","2026-12-26","BM",0,2.13,{FE:1,TU:5,RC:6,MA:3,CU:1},985],
 ["Sandesh","2026-12-22","KT",1,2.14,{CO:1,TU:1,RC:1},80],
 ["Sandesh","2026-12-24","PK",1,0.58,{},0],
 ["Sandesh","2026-12-25","PK",1,2.45,{TU:5,RC:2,FE:1,TP:1},920],
+["Sandesh","2026-12-26","PK",1,2.85,{TU:5,RC:2},430],
 ["Ranjan","2026-12-22","KT",1,2.09,{TU:1,MA:1,CO:1},210],
 ["Ranjan","2026-12-24","PK",1,0.24,{},0],
 ["Ranjan","2026-12-25","PK",1,1.67,{RC:2,TU:3,MA:1,CO:1,GI:1,CU:1},935],
+["Ranjan","2026-12-26","PK",2,5.49,{TU:4,CO:1,RC:2},790],
 ["Badri","2026-12-22","KT",1,2.32,{TU:2,FE:1,MA:1},290],
 ["Badri","2026-12-25","BM",2,12.84,{TU:2,RC:1},165],
+["Badri","2026-12-26","BM",0,7.94,{TU:4,RC:2,MA:3,CU:2,TP:1,CO:1},1295],
 ["Rabita","2026-12-22","KT",1,2.32,{FE:1,MA:1,TU:1},320],
 ["Rabita","2026-12-25","DH",2,6.91,{},0],
+["Rabita","2026-12-26","DH",0,6.54,{TU:2,MA:2,RC:2,TP:1,FE:1},415],
 ["Muna","2026-12-22","KT",1,0.66,{TU:1,RC:1,FE:1},175],
-["Muna","2026-12-25","DH",2,3.51,{RC:2,TU:1},165]
+["Muna","2026-12-25","DH",2,3.51,{RC:2,TU:1},165],
+["Muna","2026-12-26","DH",0,2.84,{TU:7,CU:1,RC:1,CO:1},545]
 ];
 /* Questions for each person: [fixed id, text]. Add an id to ANSWERED once the reply is accepted. */
 const ISSUES={
-Kamal:[["kamal-incident","In all 5 of your forms you answered Yes to “Did anything happen that your Cluster Coordinator should know about?”, but the detail says None. Did something happen, or was it a wrong tap?"],
-["kamal-bright","You marked very bright yellow turmeric in 25 of 26 shops, much more than some others. How did you decide that it was very bright?"]],
+Kamal:[["kamal-incident","In all 5 of your forms on 22 and 25 December you answered Yes to “Did anything happen that your Cluster Coordinator should know about?”, but the detail says None. Did something happen, or was it a wrong tap?"],
+["kamal-bright","You marked very bright yellow turmeric in 25 of 26 shops, much more than some others. How did you decide that it was very bright?"],
+["kamal-26-chili","On 26 December you started 3 forms within 4 minutes, each for 100 g of loose whole chili at Rs 60, with no shop names (BTM-RCH-006, BTM-RCH-007, BTM-RCH-009). Were these 3 different sellers?"],
+["kamal-26-weight","On 26 December you bought 250 g (BTM-TUR-012) and 200 g (BTM-TUR-009) of loose turmeric. The limit is 50 to 100 g. Why did you buy more?"],
+["kamal-26-vendor5","On 26 December you used vendor number 5 twice in the same market, both with no shop name (BTM-MSL-007 and BTM-RCH-005). Was this one shop or two?"]],
 Sandesh:[["sandesh-price","PKR-TUR-006, turmeric root: you wrote Rs 80 for 50 g, the highest turmeric price per gram in the team. Are the price and weight correct?"],
-["sandesh-sameday","You bought 2 samples at Siddhartha Chowk on 25 December, the same day as your assessment there. Why did you not wait for the next day?"]],
+["sandesh-sameday","You bought 2 samples at Siddhartha Chowk on 25 December, the same day as your assessment there. Why did you not wait for the next day?"],
+["sandesh-26-phone","PKR-TUR-013 (Bhat-Bhateni, 26 December) is under your name, but it was sent from Ranjan’s phone while your phone was filling a form at the vegetable mandi. Did you buy it, or did Ranjan?"],
+["sandesh-26-sameday","On 26 December you bought 3 samples at your Old Bazaar stops on the same day as your assessment there (PKR-TUR-007, PKR-RCH-009, PKR-TUR-016). Were they rare? If not, why did you not wait for the next day?"]],
 Ranjan:[["ranjan-vendor","On 25 December, vendors 4 and 5 are both “Sabi kirana pasal” at the same GPS point. Is this one shop or two?"],
 ["ranjan-maker","In 4 forms you typed a date where the maker’s name should be (PKR-COR-001, PKR-TUR-010, PKR-RCH-005, PKR-TUR-011). What are the makers’ names?"],
-["ranjan-weight","PKR-TUR-009 is loose turmeric and you bought 250 g. The limit is 50 to 100 g. Why did you buy more?"]],
+["ranjan-weight","PKR-TUR-009 is loose turmeric and you bought 250 g. The limit is 50 to 100 g. Why did you buy more?"],
+["ranjan-26-phone","PKR-TUR-013 (Bhat-Bhateni, 26 December) was sent from your phone but under Sandesh’s name. Did you buy it, or did Sandesh?"],
+["ranjan-26-sameday","On 26 December you bought 4 samples on the same day as your assessments: 2 at Aalumaila Chowk (PKR-TUR-014, PKR-RCH-008) and 2 at Birauta (PKR-RCH-004, PKR-TUR-024). Were they rare? If not, why did you not wait for the next day?"],
+["ranjan-26-price","PKR-RCH-004, chili powder: you wrote Rs 275 for 100 g. Other chili samples cost about Rs 50 to 120 for 100 g. Is the price correct?"],
+["ranjan-26-weight","You bought 200 g of loose coriander powder (PKR-COR-002). The limit is 50 to 100 g. Why did you buy more?"]],
 Badri:[["badri-vendor","At Dhulabari on 25 December you started 3 vendor forms within 5 minutes, about 14 m apart, with no shop names. Were these 3 different sellers?"],
 ["badri-sameday","You bought those 3 samples on the same day as your assessment and marked them as rare. What was rare about each one?"],
-["badri-price","KTM-MSL-013, garam masala: you wrote Rs 125 for 50 g, much higher than other masala samples. Are the price and weight correct?"]],
+["badri-price","KTM-MSL-013, garam masala: you wrote Rs 125 for 50 g, much higher than other masala samples. Are the price and weight correct?"],
+["badri-26-shop","At Dhulabari on 26 December, 4 of your forms are within about 12 m of each other (BTM-TUR-006, BTM-CUM-002, BTM-COR-002, BTM-MSL-002). Two say Aayusha varities and two have no shop name. Was this one shop or different shops?"]],
 Rabita:[["rabita-stops","In your Bhatbhateni Dhangadhi assessment, one stop is about 560 m and another about 2.2 km from the first stop. Were those shops part of this market?"],
 ["rabita-weight","You bought 200 g each of two loose samples (KTM-TUR-009 and KTM-FEN-010). The limit is 50 to 100 g. Why did you buy more?"],
-["rabita-bright","You marked very bright yellow turmeric in only 1 of 21 shops, much less than the others. How did you decide?"]],
+["rabita-bright","You marked very bright yellow turmeric in only 1 of 21 shops, much less than the others. How did you decide?"],
+["rabita-26-century","On 26 December you bought Century turmeric twice (DHN-TUR-009 and DHN-TUR-011). Both packs have the date 12 August 2026, and the batch numbers are 6-25 and G-25. Are they really different batches, or the same one?"]],
 Muna:[["muna-sameday","You bought 3 samples at the Dhangadhi haat bazaar on 25 December, the same day as your assessment, and marked them as rare. What was rare about each one?"],
-["muna-weight","You bought 200 g each of two loose samples (DHN-RCH-002 and KTM-FEN-009). The limit is 50 to 100 g. Why did you buy more?"]]
+["muna-weight","You bought 200 g each of two loose samples (DHN-RCH-002 and KTM-FEN-009). The limit is 50 to 100 g. Why did you buy more?"],
+["muna-26-kamana","On 26 December you bought 4 packs of Kamana turmeric. DHN-TUR-005 and DHN-TUR-007 have the same batch (04) and the same date. The rule is one sample per brand, unless the batch is different. Why did you buy it again?"],
+["muna-26-shop","On 26 December, DHN-CUM-001 and DHN-TUR-005 are about 6 m apart, both with no shop name, but you used vendor numbers 4 and 7. Was this one shop or two?"]]
 };
 const ANSWERED=[];
 /* DATA END */
