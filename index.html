@@ -57,12 +57,13 @@ footer{border-top:1px solid var(--rule);margin-top:28px;padding:16px 0 36px}
 </main>
 <script>{
 /* DATA START: replace on each update. Rows: name, day, city, assessments, km, samples by spice, rupees spent */
-const UPDATED="26 December 2026, 8:00 PM Nepal time";
+const UPDATED="27 December 2026, 6:40 PM Nepal time";
 const NAMES=["Kamal","Sandesh","Ranjan","Badri","Rabita","Muna"];
 const ROWS=[
 ["Kamal","2026-12-22","KT",1,2.85,{RC:1,TU:1},90],
 ["Kamal","2026-12-25","BM",2,18.71,{},0],
 ["Kamal","2026-12-26","BM",0,2.13,{FE:1,TU:5,RC:6,MA:3,CU:1},985],
+["Kamal","2026-12-27","BR",1,0.94,{},0],
 ["Sandesh","2026-12-22","KT",1,2.14,{CO:1,TU:1,RC:1},80],
 ["Sandesh","2026-12-24","PK",1,0.58,{},0],
 ["Sandesh","2026-12-25","PK",1,2.45,{TU:5,RC:2,FE:1,TP:1},920],
@@ -74,6 +75,7 @@ const ROWS=[
 ["Badri","2026-12-22","KT",1,2.32,{TU:2,FE:1,MA:1},290],
 ["Badri","2026-12-25","BM",2,12.84,{TU:2,RC:1},165],
 ["Badri","2026-12-26","BM",0,7.94,{TU:4,RC:2,MA:3,CU:2,TP:1,CO:1},1295],
+["Badri","2026-12-27","BR",1,0.61,{},0],
 ["Rabita","2026-12-22","KT",1,2.32,{FE:1,MA:1,TU:1},320],
 ["Rabita","2026-12-25","DH",2,6.91,{},0],
 ["Rabita","2026-12-26","DH",0,6.54,{TU:2,MA:2,RC:2,TP:1,FE:1},415],
@@ -84,7 +86,7 @@ const ROWS=[
 /* Questions for each person: [fixed id, text]. Add an id to ANSWERED once the reply is accepted. */
 const ISSUES={
 Kamal:[["kamal-incident","In all 5 of your forms on 22 and 25 December you answered Yes to “Did anything happen that your Cluster Coordinator should know about?”, but the detail says None. Did something happen, or was it a wrong tap?"],
-["kamal-bright","You marked very bright yellow turmeric in 25 of 26 shops, much more than some others. How did you decide that it was very bright?"],
+["kamal-bright","You marked very bright yellow turmeric in 25 of 26 shops up to 25 December, but in none of the 6 shops on 27 December. How did you decide that it was very bright?"],
 ["kamal-26-chili","On 26 December you started 3 forms within 4 minutes, each for 100 g of loose whole chili at Rs 60, with no shop names (BTM-RCH-006, BTM-RCH-007, BTM-RCH-009). Were these 3 different sellers?"],
 ["kamal-26-weight","On 26 December you bought 250 g (BTM-TUR-012) and 200 g (BTM-TUR-009) of loose turmeric. The limit is 50 to 100 g. Why did you buy more?"],
 ["kamal-26-vendor5","On 26 December you used vendor number 5 twice in the same market, both with no shop name (BTM-MSL-007 and BTM-RCH-005). Was this one shop or two?"]],
@@ -104,7 +106,8 @@ Badri:[["badri-vendor","At Dhulabari on 25 December you started 3 vendor forms w
 ["badri-sameday","You bought those 3 samples on the same day as your assessment and marked them as rare. What was rare about each one?"],
 ["badri-price","KTM-MSL-013, garam masala: you wrote Rs 125 for 50 g, much higher than other masala samples. Are the price and weight correct?"],
 ["badri-26-shop","At Dhulabari on 26 December, 4 of your forms are within about 12 m of each other (BTM-TUR-006, BTM-CUM-002, BTM-COR-002, BTM-MSL-002). Two say Aayusha varities and two have no shop name. Was this one shop or different shops?"],
-["badri-26-loose","On 26 December, 12 of your 13 samples were packets and only 1 was loose. The rule is 3 loose, cheap, unbranded or very bright samples for every 1 branded sample. Was there no loose spice in these markets?"]],
+["badri-26-loose","On 26 December, 12 of your 13 samples were packets and only 1 was loose. The rule is 3 loose, cheap, unbranded or very bright samples for every 1 branded sample. Was there no loose spice in these markets?"],
+["badri-27-gps","In your Gudari bazar assessment on 27 December, 5 stops have exactly the same GPS reading, and 4 other stops share another one. Were these 9 different shops, and did you take a new GPS reading at each shop?"]],
 Rabita:[["rabita-stops","In your Bhatbhateni Dhangadhi assessment, one stop is about 560 m and another about 2.2 km from the first stop. Were those shops part of this market?"],
 ["rabita-weight","You bought 200 g each of two loose samples (KTM-TUR-009 and KTM-FEN-010). The limit is 50 to 100 g. Why did you buy more?"],
 ["rabita-bright","You marked very bright yellow turmeric in only 1 of 21 shops, much less than the others. How did you decide?"],
@@ -117,7 +120,7 @@ Muna:[["muna-sameday","You bought 3 samples at the Dhangadhi haat bazaar on 25 D
 const ANSWERED=[];
 /* DATA END */
 const SP={TU:"Turmeric",RC:"Red chili",MA:"Garam masala",CO:"Coriander",FE:"Fenugreek",CU:"Cumin",GI:"Dried ginger",TP:"Timur"};
-const CITY={KT:"Kathmandu",PK:"Pokhara",BM:"Birtamode",DH:"Dhangadhi"};
+const CITY={KT:"Kathmandu",PK:"Pokhara",BM:"Birtamode",DH:"Dhangadhi",BR:"Biratnagar"};
 const $=i=>document.getElementById(i),sum=a=>a.reduce((x,y)=>x+y,0);
 const DAYS=[...new Set(ROWS.map(r=>r[1]))].sort();
 const dayName=d=>new Date(d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
