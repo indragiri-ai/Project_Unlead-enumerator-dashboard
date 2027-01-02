@@ -57,7 +57,7 @@ footer{border-top:1px solid var(--rule);margin-top:28px;padding:16px 0 36px}
 </main>
 <script>{
 /* DATA START: replace on each update. Rows: name, day, city, assessments, km, samples by spice, rupees spent */
-const UPDATED="31 December 2026, 10:20 PM Nepal time";
+const UPDATED="2 January 2027, 9:00 PM Nepal time";
 const NAMES=["Kamal","Sandesh","Ranjan","Badri","Rabita","Muna"];
 const ROWS=[
 ["Kamal","2026-12-22","KT",1,2.85,{RC:1,TU:1},90],
@@ -69,6 +69,8 @@ const ROWS=[
 ["Kamal","2026-12-29","IT",1,29.71,{},0],
 ["Kamal","2026-12-30","IT",0,0.67,{TU:10,RC:1,MA:1},630],
 ["Kamal","2026-12-31","GG",1,1.73,{},0],
+["Kamal","2027-01-01","GG",0,0.99,{TU:8,MA:2,RC:1},770],
+["Kamal","2027-01-02","JN",1,1.82,{},0],
 ["Sandesh","2026-12-22","KT",1,2.14,{CO:1,TU:1,RC:1},80],
 ["Sandesh","2026-12-24","PK",1,0.58,{},0],
 ["Sandesh","2026-12-25","PK",1,2.45,{TU:5,RC:2,FE:1,TP:1},920],
@@ -96,6 +98,8 @@ const ROWS=[
 ["Badri","2026-12-29","IT",1,29.97,{},0],
 ["Badri","2026-12-30","IT",1,1.79,{TU:8,RC:5,CU:2,MA:1,TP:1,GI:1},1405],
 ["Badri","2026-12-31","GG",2,3.53,{},0],
+["Badri","2027-01-01","GG",0,2.14,{TU:11,MA:2,RC:1,TP:1},790],
+["Badri","2027-01-02","JN",1,0.85,{},0],
 ["Rabita","2026-12-22","KT",1,2.32,{FE:1,MA:1,TU:1},320],
 ["Rabita","2026-12-25","DH",2,6.91,{},0],
 ["Rabita","2026-12-26","DH",0,6.54,{TU:2,MA:2,RC:2,TP:1,FE:1},415],
@@ -103,12 +107,14 @@ const ROWS=[
 ["Rabita","2026-12-29","NG",0,2.84,{TU:8,FE:1,MA:1,TP:1,RC:1},710],
 ["Rabita","2026-12-30","SK",1,0.48,{},0],
 ["Rabita","2026-12-31","SK",1,1.64,{TU:5,RC:2,CU:1,MA:1,TP:1},570],
+["Rabita","2027-01-01","SK",0,0.44,{TU:3,RC:1},175],
 ["Muna","2026-12-22","KT",1,0.66,{TU:1,RC:1,FE:1},175],
 ["Muna","2026-12-25","DH",2,3.51,{RC:2,TU:1},165],
 ["Muna","2026-12-26","DH",0,2.84,{TU:7,CU:1,RC:1,CO:1},545],
 ["Muna","2026-12-28","NG",2,5.88,{TU:2,RC:1,MA:1},439],
 ["Muna","2026-12-29","NG",0,2.68,{TU:4,MA:2,CU:2,GI:1,CO:1,RC:1},690],
-["Muna","2026-12-31","CH",2,2.07,{TU:2},120]
+["Muna","2026-12-31","CH",2,2.07,{TU:2},120],
+["Muna","2027-01-01","CH",0,1.86,{TU:5,RC:4,CU:2,MA:1,TP:1},710]
 ];
 /* Questions for each person: [fixed id, text]. Add an id to ANSWERED once the reply is accepted. */
 const ISSUES={
@@ -119,7 +125,11 @@ Kamal:[["kamal-incident","In all 5 of your forms on 22 and 25 December you answe
 ["kamal-26-vendor5","On 26 December you used vendor number 5 twice in the same market, both with no shop name (BTM-MSL-007 and BTM-RCH-005). Was this one shop or two?"],
 ["kamal-29-sameday","On 29 December you bought 3 samples at Biratnagar Rani on the same day as your assessment there, and marked them as rare (BIR-RCH-007, BIR-TUR-013, BIR-TUR-011). What was rare about each one?"],
 ["kamal-30-sameday","On 30 December you bought 3 samples at Budhabare hatiya on the day it was assessed, and marked them as rare (ITH-RCH-006, ITH-TUR-016, ITH-TUR-017). What was rare about each one?"],
-["kamal-30-photo","6 of your 12 purchase forms on 30 December have no vendor photo (ITH-TUR-003, ITH-TUR-004, ITH-TUR-007, ITH-TUR-009, ITH-TUR-010, ITH-MSL-002). Why were these left out?"]],
+["kamal-30-photo","6 of your 12 purchase forms on 30 December have no vendor photo (ITH-TUR-003, ITH-TUR-004, ITH-TUR-007, ITH-TUR-009, ITH-TUR-010, ITH-MSL-002). Why were these left out?"],
+["kamal-01-packets","On 1 January, 8 of your 11 samples in Gaighat were packets and only 3 were loose. The rule is 3 loose, cheap, unbranded or very bright samples for every 1 branded sample. Was there no loose spice in this market?"],
+["kamal-01-batch","Two of your Gaighat packets on 1 January look the same as packets the team already has: GGT-TUR-016 (Qure, batch QS06, like BHR-TUR-019 from Bharatpur) and GGT-TUR-014 (King, B26, like GGT-TUR-019 from Badri). Is the batch number on your packets really the same?"],
+["kamal-01-kishan","GGT-TUR-015, Kishan turmeric: you wrote Rs 100 for 70 g, and no batch number or date. Is the price correct, and is there really no batch number or date on the packet?"],
+["kamal-02-bright","In your Janakpur assessment on 2 January you marked very bright yellow turmeric in all 19 shops, but in none of the shops in Gaighat on 31 December. How did you decide that it was very bright?"]],
 Sandesh:[["sandesh-price","PKR-TUR-006, turmeric root: you wrote Rs 80 for 50 g, the highest turmeric price per gram in the team. Are the price and weight correct?"],
 ["sandesh-sameday","You bought 2 samples at Siddhartha Chowk on 25 December, the same day as your assessment there. Why did you not wait for the next day?"],
 ["sandesh-26-phone","PKR-TUR-013 (Bhat-Bhateni, 26 December) is under your name, but it was sent from Ranjan’s phone while your phone was filling a form at the vegetable mandi. Did you buy it, or did Ranjan?"],
@@ -170,9 +180,13 @@ Badri:[["badri-vendor","At Dhulabari on 25 December you started 3 vendor forms w
 ["badri-30-gps","At Budhabare hatiya on 30 December, stops 2 to 5 of your assessment have exactly the same GPS reading, and your purchases from vendors 4, 5 and 6 share another one (ITH-TUR-015, ITH-TUR-018, ITH-RCH-007). Were these different sellers, and did you take a new GPS reading at each one?"],
 ["badri-30-sameday","You bought those 3 samples at Budhabare hatiya (ITH-TUR-015, ITH-TUR-018, ITH-RCH-007) on the same day as your assessment and marked them as rare. What was rare about each one?"],
 ["badri-30-gorkha","On 30 December you bought 5 packets at Gorkha department store and marked them as rare on the assessment day (ITH-TUR-013, ITH-TUR-014, ITH-RCH-004, ITH-RCH-005, ITH-TIM-001), but there is no assessment form for this store. Was it assessed, and what was rare about each one?"],
-["badri-30-loose","Up to 30 December, 26 of your 51 samples are packets and 25 are loose. The rule is 3 loose, cheap, unbranded or very bright samples for every 1 branded sample. Why are there so many packets?"],
+["badri-30-loose","Up to 1 January, 33 of your 66 samples are packets and 33 are loose. The rule is 3 loose, cheap, unbranded or very bright samples for every 1 branded sample. Why are there so many packets?"],
 ["badri-30-weight","ITH-TUR-002 is loose turmeric and you bought 130 g. The limit is 50 to 100 g. Why did you buy more?"],
-["badri-31-gps","In your 2 Gaighat assessments on 31 December, many stops have exactly the same GPS reading. In Old Gaighat, 15 stops have only 4 different readings. In the Triyuga haat bazaar, 10 stops have only 6. Were these all different shops, and did you take a new GPS reading at each one?"]],
+["badri-31-gps","In your 2 Gaighat assessments on 31 December, many stops have exactly the same GPS reading. In Old Gaighat, 15 stops have only 4 different readings. In the Triyuga haat bazaar, 10 stops have only 6. Were these all different shops, and did you take a new GPS reading at each one?"],
+["badri-01-vendor9","In Old Gaighat on 1 January you have forms for vendors 1 to 8 and 10, but not for vendor 9. Is one form still on your phone, or did you skip the number?"],
+["badri-01-mill","GGT-TUR-010 (the mill, 1 January) is marked as assessment day, but Gaighat Bazaar was assessed on 31 December. Is this a wrong tap, or was the sample rare?"],
+["badri-01-date","GGT-MSL-001, Paipaldali masala: you wrote the date as 2081/06, which is more than 2 years ago. Is the date correct?"],
+["badri-02-gps","In your Janakpur assessment on 2 January, 12 stops have only 4 different GPS readings. 7 stops share one reading. Were these all different shops, and did you take a new GPS reading at each one?"]],
 Rabita:[["rabita-stops","In your Bhatbhateni Dhangadhi assessment, one stop is about 560 m and another about 2.2 km from the first stop. Were those shops part of this market?"],
 ["rabita-weight","You bought 200 g each of two loose samples (KTM-TUR-009 and KTM-FEN-010). The limit is 50 to 100 g. Why did you buy more?"],
 ["rabita-bright","You marked very bright yellow turmeric in only 1 of 41 shops so far, much less than the others. How did you decide?"],
@@ -192,12 +206,15 @@ Muna:[["muna-sameday","You bought 3 samples at the Dhangadhi haat bazaar on 25 D
 ["muna-29-vendors","On 29 December you started 3 forms within 6 minutes at Tribhuvan Chowk, about 15 to 30 m apart (NPJ-CUM-001, NPJ-COR-001, NPJ-TUR-003), and two have no shop name. Were these 3 different sellers?"],
 ["muna-29-vendor7","At Tribhuvan Chowk on 29 December, Rabita has vendors 1 to 6 and you have vendors 8 to 12, but nobody has vendor 7. Is one form still on your phone, or did you skip the number?"],
 ["muna-31-market","On 31 December you sent 2 assessments for Chhinchu Bazaar. The first has only 1 shop, a rice mill about 1 km from the other shops. Is the mill part of the same market, or a different one?"],
-["muna-31-sameday","You bought 2 turmeric samples at the rice mill on the assessment day and marked them as rare (CHN-TUR-001 and CHN-TUR-002). What was rare about each one?"]]
+["muna-31-sameday","You bought 2 turmeric samples at the rice mill on the assessment day and marked them as rare (CHN-TUR-001 and CHN-TUR-002). What was rare about each one?"],
+["muna-01-vendor","In Chhinchu Bazaar on 1 January you used vendor number 4 twice (Kartik kirana and Paban trading) and number 8 twice (Namuna kirana and Tilak store), and no form has number 5. What are the correct vendor numbers?"],
+["muna-01-packets","On 1 January, 8 of your 13 samples were packets and only 5 were loose. The rule is 3 loose, cheap, unbranded or very bright samples for every 1 branded sample. Was there no more loose spice in this market?"],
+["muna-01-current","CHN-TUR-004, Current turmeric: you wrote Rs 70 for 50 g, but the same packet cost Rs 35 in Bhairahawa (BHW-TUR-018), and both have batch 03A. Is your price correct, and why did you buy the same batch again?"]]
 };
 const ANSWERED=[];
 /* DATA END */
 const SP={TU:"Turmeric",RC:"Red chili",MA:"Garam masala",CO:"Coriander",FE:"Fenugreek",CU:"Cumin",GI:"Dried ginger",TP:"Timur"};
-const CITY={KT:"Kathmandu",PK:"Pokhara",BM:"Birtamode",DH:"Dhangadhi",BR:"Biratnagar",BH:"Bhairahawa",BW:"Butwal",NG:"Nepalgunj",IT:"Itahari",BP:"Bharatpur",SK:"Surkhet",GG:"Gaighat",CH:"Chinchu"};
+const CITY={KT:"Kathmandu",PK:"Pokhara",BM:"Birtamode",DH:"Dhangadhi",BR:"Biratnagar",BH:"Bhairahawa",BW:"Butwal",NG:"Nepalgunj",IT:"Itahari",BP:"Bharatpur",SK:"Surkhet",GG:"Gaighat",CH:"Chinchu",JN:"Janakpur"};
 const $=i=>document.getElementById(i),sum=a=>a.reduce((x,y)=>x+y,0);
 const DAYS=[...new Set(ROWS.map(r=>r[1]))].sort();
 const dayName=d=>new Date(d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
