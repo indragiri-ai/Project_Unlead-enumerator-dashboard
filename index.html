@@ -49,6 +49,7 @@ footer{border-top:1px solid var(--rule);margin-top:28px;padding:16px 0 36px}
 <main class="in">
 <section id="questions" hidden><h2 id="q-h"></h2><p class="s" id="q-note">Write your explanation in the boxes. This page cannot send it, so tap Copy and paste it into WhatsApp to your coordinator.</p><div id="g-q"></div>
 <button id="copy" type="button">Copy my answers</button><p id="copied" role="status"></p><textarea id="manual" readonly hidden aria-label="Your answers, ready to copy"></textarea></section>
+<section id="status"><h2>City status</h2><div id="g-st"></div></section>
 <section id="cities"><h2 id="c-h"></h2><div id="g-c"></div></section>
 <section id="samples"><h2>Samples bought</h2><div id="g-buy"></div></section>
 <section id="money"><h2>Money spent, Rs</h2><p class="s">Spent on buying samples, from the prices in the purchase form.</p><div id="g-rs"></div></section>
@@ -60,6 +61,7 @@ footer{border-top:1px solid var(--rule);margin-top:28px;padding:16px 0 36px}
 <script>{
 /* DATA START: replace on each update. Rows: name, day, city, assessments, km, samples by spice, rupees spent */
 const UPDATED="2 January 2027, 9:00 PM Nepal time";
+const OPEN=["Kathmandu","Janakpur","Birgunj"]; /* cities still in progress; all other cities with forms are completed (user, 2 January 2027) */
 const TARGET=400; /* team sample target, set 2 January 2027 */
 const NAMES=["Kamal","Sandesh","Ranjan","Badri","Rabita","Muna"];
 const ROWS=[
@@ -277,6 +279,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(b.dataset.d)days=b.dataset.d;const id=b.id;draw();$(id)?.focus()});
 addEventListener("hashchange",()=>{fromHash();draw();questions()});
 $("ft").textContent="Updated "+UPDATED+". Counts come from the forms sent to SurveyCTO since 22 December. Forms still on your phone are not counted.";
+const CITIES=[...new Set(ROWS.map(r=>CITY[r[2]]||r[2]))],DONE=CITIES.filter(c=>!OPEN.includes(c));
+$("g-st").innerHTML=`<p class="cn">In progress (${OPEN.length})</p><p>${OPEN.map(c=>c+(CITIES.includes(c)?"":" (no forms yet)")).join(", ")}</p><p class="cn">Completed (${DONE.length})</p><p>${DONE.join(", ")}</p>`;
 const TOTAL=sum(ROWS.map(r=>sum(Object.values(r[5]))));
 $("tgt-t").textContent=`Team target: ${TOTAL} of ${TARGET} samples (${Math.floor(100*TOTAL/TARGET)}%), ${TOTAL<TARGET?TARGET-TOTAL+" left":"target reached"}`;
 $("tgt-b").firstChild.style.width=Math.min(100,100*TOTAL/TARGET)+"%";
